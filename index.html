@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Calendrier de sobriété de 31 jours avec bienfaits et alternatives à l'alcool">
+    <meta name="theme-color" content="#667eea">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Sobriété 31J">
+    
+    <title>Calendrier de Sobriété - 31 Jours</title>
+    
+    <link rel="manifest" href="./manifest.json">
+    <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+    <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png">
+    <link rel="apple-touch-icon" href="./icon-512.png">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            color: white;
+            margin-bottom: 10px;
+            font-size: 2em;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .subtitle {
+            text-align: center;
+            color: rgba(255,255,255,0.9);
+            margin-bottom: 20px;
+            font-size: 1.1em;
+        }
+
+        .install-prompt {
+            background: rgba(255,255,255,0.95);
+            color: #667eea;
+            padding: 15px 20px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            display: none;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .install-prompt.show {
+            display: flex;
+        }
+
+        .install-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 20px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .install-btn:hover {
+            background: #5568d3;
+            transform: scale(1.05);
+        }
+
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .day-card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            position: relative;
+            min-height: 150px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .day-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+        }
+
+        .day-card.opened {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+        }
+
+        .day-number {
+            font-size: 3em;
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .day-card.opened .day-number {
+            color: white;
+            font-size: 1.5em;
+            margin-bottom: 15px;
+        }
+
+        .day-label {
+            font-size: 0.9em;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .day-card.opened .day-label {
+            color: rgba(255,255,255,0.9);
+        }
+
+        .day-content {
+            display: none;
+            text-align: center;
+        }
+
+        .day-card.opened .day-content {
+            display: block;
+        }
+
+        .day-card.opened .day-label {
+            display: none;
+        }
+
+        .benefit {
+            font-size: 1em;
+            font-weight: 600;
+            margin-bottom: 15px;
+            line-height: 1.4;
+        }
+
+        .drink {
+            font-size: 0.95em;
+            background: rgba(255,255,255,0.2);
+            padding: 10px;
+            border-radius: 10px;
+            margin-top: 10px;
+        }
+
+        .drink-icon {
+            font-size: 2em;
+            margin-bottom: 8px;
+        }
+
+        .reset-btn {
+            display: block;
+            margin: 20px auto;
+            padding: 15px 30px;
+            background: white;
+            color: #667eea;
+            border: none;
+            border-radius: 25px;
+            font-size: 1.1em;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            transition: all 0.3s ease;
+        }
+
+        .reset-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+        }
+
+        @media (max-width: 768px) {
+            .calendar-grid {
+                grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+                gap: 10px;
+            }
+
+            h1 {
+                font-size: 1.5em;
+            }
+
+            .day-card {
+                min-height: 120px;
+                padding: 15px;
+            }
+
+            .day-number {
+                font-size: 2em;
+            }
+
+            .install-prompt {
+                flex-direction: column;
+                gap: 10px;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🌟 Calendrier de Sobriété 🌟</h1>
+        <p class="subtitle">31 jours de bienfaits et d'alternatives</p>
+        
+        <div class="install-prompt" id="installPrompt">
+            <span>📱 Installez cette app sur votre téléphone!</span>
+            <button class="install-btn" id="installBtn">Installer</button>
+        </div>
+        
+        <div class="calendar-grid" id="calendar"></div>
+        
+        <button class="reset-btn" onclick="resetCalendar()">Réinitialiser le calendrier</button>
+    </div>
+
+    <script>
+        const daysData = [
+            {
+                benefit: "Votre sommeil s'améliore dès la première nuit. Vous vous réveillez plus reposé et énergisé.",
+                drink: "🍵 Tisane de camomille avec du miel"
+            },
+            {
+                benefit: "Votre peau commence à s'hydrater naturellement. Elle devient plus lumineuse et éclatante.",
+                drink: "🥥 Eau de coco fraîche avec une tranche de citron"
+            },
+            {
+                benefit: "Votre foie entame son processus de régénération. C'est un organe extraordinairement résilient.",
+                drink: "🫖 Thé vert au jasmin"
+            },
+            {
+                benefit: "Votre concentration et votre clarté mentale s'améliorent significativement.",
+                drink: "🍋 Limonade maison sans sucre ajouté"
+            },
+            {
+                benefit: "Vous économisez de l'argent qui peut servir à réaliser vos projets personnels.",
+                drink: "☕ Café latte décaféiné à la vanille"
+            },
+            {
+                benefit: "Votre système immunitaire se renforce et vous résistez mieux aux infections.",
+                drink: "🍊 Jus d'orange frais avec gingembre"
+            },
+            {
+                benefit: "Votre tension artérielle commence à se stabiliser à des niveaux plus sains.",
+                drink: "🌺 Infusion d'hibiscus glacée"
+            },
+            {
+                benefit: "Vous ressentez une amélioration de votre humeur et moins d'anxiété.",
+                drink: "🍃 Thé à la menthe poivrée"
+            },
+            {
+                benefit: "Votre digestion s'améliore et les ballonnements diminuent considérablement.",
+                drink: "🫚 Eau chaude avec gingembre et citron"
+            },
+            {
+                benefit: "Vous dormez plus profondément et vos rêves deviennent plus vivides et positifs.",
+                drink: "🌙 Lait doré au curcuma (golden milk)"
+            },
+            {
+                benefit: "Votre mémoire et vos capacités cognitives s'améliorent de jour en jour.",
+                drink: "🧉 Maté glacé avec menthe"
+            },
+            {
+                benefit: "Vous avez plus d'énergie pour vos activités quotidiennes et vos passions.",
+                drink: "🥤 Smoothie banane, épinards et lait d'amande"
+            },
+            {
+                benefit: "Vos relations personnelles s'améliorent avec une communication plus claire.",
+                drink: "🍎 Cidre de pomme sans alcool chaud épicé"
+            },
+            {
+                benefit: "Vous perdez du poids plus facilement grâce à l'élimination des calories vides.",
+                drink: "🥒 Eau détox concombre, citron et basilic"
+            },
+            {
+                benefit: "Votre créativité et votre productivité atteignent de nouveaux sommets.",
+                drink: "🍓 Smoothie fraises et coco"
+            },
+            {
+                benefit: "Votre risque de maladies cardiovasculaires diminue significativement.",
+                drink: "☕ Chocolat chaud maison au cacao pur"
+            },
+            {
+                benefit: "Vous gérez mieux le stress et les défis quotidiens avec clarté.",
+                drink: "🌸 Infusion de lavande et mélisse"
+            },
+            {
+                benefit: "Votre confiance en vous augmente avec chaque jour accompli.",
+                drink: "🥭 Lassi à la mangue sans sucre ajouté"
+            },
+            {
+                benefit: "Vos matins sont plus agréables sans maux de tête ni déshydratation.",
+                drink: "🍋 Eau pétillante avec tranches de citron vert"
+            },
+            {
+                benefit: "Votre apparence physique s'améliore avec moins de rougeurs et de poches.",
+                drink: "🧃 Jus de canneberge pur dilué"
+            },
+            {
+                benefit: "Vous êtes un modèle inspirant pour votre entourage et vos proches.",
+                drink: "🍑 Thé glacé à la pêche maison"
+            },
+            {
+                benefit: "Votre système digestif fonctionne de manière optimale et régulière.",
+                drink: "🌿 Infusion de fenouil et anis"
+            },
+            {
+                benefit: "Vous profitez pleinement de chaque moment sans brouillard mental.",
+                drink: "🍌 Smoothie banane, beurre d'arachide et cacao"
+            },
+            {
+                benefit: "Votre performance physique et votre endurance s'améliorent nettement.",
+                drink: "🥥 Lait de coco avec cardamome"
+            },
+            {
+                benefit: "Vous découvrez de nouvelles passions et redécouvrez d'anciens plaisirs.",
+                drink: "🍒 Jus de cerise acidulée pure"
+            },
+            {
+                benefit: "Votre santé mentale est plus stable avec moins de sautes d'humeur.",
+                drink: "🌾 Infusion de rooibos à la vanille"
+            },
+            {
+                benefit: "Vous inspirez respect et admiration par votre détermination et force.",
+                drink: "🫖 Thé blanc aux fleurs de sureau"
+            },
+            {
+                benefit: "Votre système nerveux est plus calme et moins réactif au stress.",
+                drink: "🥛 Lait d'avoine chaude à la cannelle"
+            },
+            {
+                benefit: "Vous créez des souvenirs clairs et précieux avec vos proches.",
+                drink: "🍍 Eau infusée ananas et coco"
+            },
+            {
+                benefit: "Votre longévité et qualité de vie future s'améliorent considérablement.",
+                drink: "🍂 Infusion de citrouille épicée"
+            },
+            {
+                benefit: "Vous avez accompli un mois complet! Vous êtes incroyablement fort et résilient. Continuez!",
+                drink: "🎉 Mocktail spécial: jus de fruits tropicaux avec eau pétillante et menthe fraîche"
+            }
+        ];
+
+        // Gestion de l'installation PWA
+        let deferredPrompt;
+        const installPrompt = document.getElementById('installPrompt');
+        const installBtn = document.getElementById('installBtn');
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            installPrompt.classList.add('show');
+        });
+
+        installBtn.addEventListener('click', async () => {
+            if (deferredPrompt) {
+                deferredPrompt.prompt();
+                const { outcome } = await deferredPrompt.userChoice;
+                console.log(`Installation: ${outcome}`);
+                deferredPrompt = null;
+                installPrompt.classList.remove('show');
+            }
+        });
+
+        window.addEventListener('appinstalled', () => {
+            console.log('PWA installée avec succès!');
+            installPrompt.classList.remove('show');
+        });
+
+        // Enregistrement du service worker
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./service-worker.js')
+                    .then(registration => {
+                        console.log('Service Worker enregistré:', registration);
+                    })
+                    .catch(error => {
+                        console.log('Erreur Service Worker:', error);
+                    });
+            });
+        }
+
+        function createCalendar() {
+            const calendar = document.getElementById('calendar');
+            const openedDays = JSON.parse(localStorage.getItem('openedDays') || '[]');
+
+            for (let i = 1; i <= 31; i++) {
+                const dayCard = document.createElement('div');
+                dayCard.className = 'day-card';
+                if (openedDays.includes(i)) {
+                    dayCard.classList.add('opened');
+                }
+                
+                dayCard.innerHTML = `
+                    <div class="day-number">${i}</div>
+                    <div class="day-label">Jour ${i}</div>
+                    <div class="day-content">
+                        <div class="benefit">${daysData[i-1].benefit}</div>
+                        <div class="drink">
+                            <div class="drink-icon">${daysData[i-1].drink.split(' ')[0]}</div>
+                            <strong>À boire:</strong><br>
+                            ${daysData[i-1].drink.substring(daysData[i-1].drink.indexOf(' ') + 1)}
+                        </div>
+                    </div>
+                `;
+                
+                dayCard.addEventListener('click', () => toggleDay(i, dayCard));
+                calendar.appendChild(dayCard);
+            }
+        }
+
+        function toggleDay(dayNumber, element) {
+            const openedDays = JSON.parse(localStorage.getItem('openedDays') || '[]');
+            
+            if (element.classList.contains('opened')) {
+                element.classList.remove('opened');
+                const index = openedDays.indexOf(dayNumber);
+                if (index > -1) {
+                    openedDays.splice(index, 1);
+                }
+            } else {
+                element.classList.add('opened');
+                if (!openedDays.includes(dayNumber)) {
+                    openedDays.push(dayNumber);
+                }
+            }
+            
+            localStorage.setItem('openedDays', JSON.stringify(openedDays));
+        }
+
+        function resetCalendar() {
+            if (confirm('Êtes vous sûr de vouloir réinitialiser le calendrier?')) {
+                localStorage.removeItem('openedDays');
+                location.reload();
+            }
+        }
+
+        createCalendar();
+    </script>
+</body>
+</html>
